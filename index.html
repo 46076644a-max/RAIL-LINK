@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAIL LINK</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:#17283c;font-family:sans-serif;padding-bottom:68px}
+.app{max-width:430px;margin:0 auto;background:#fff;min-height:calc(100vh - 68px)}
+.hh{background:linear-gradient(135deg,#102b50,#1769aa);color:#fff;padding:20px}
+.hh-top{display:flex;justify-content:space-between;align-items:center}
+.rh{background:#0b66c3;color:#fff;padding:12px 14px;display:none;justify-content:space-between;align-items:center;font-weight:700}
+.box{border:1px solid #dce5ee;border-radius:14px;padding:14px;margin:14px;background:#fff}
+.row{display:flex;gap:8px;margin-top:8px}.row>div{flex:1}
+label{display:block;font-size:12px;color:#718096;font-weight:700;margin-bottom:4px}
+select,input{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:9px}
+input[type="checkbox"]{width:auto;margin-right:4px}
+.stop-box{margin-top:10px;padding:10px;border:1px solid #dce5ee;border-radius:10px;background:#f8fafc}
+.stop-row{display:flex;gap:14px;margin-top:6px;flex-wrap:wrap}
+.chk-lbl{display:inline-flex;align-items:center;font-size:13px;font-weight:700;color:#17283c;cursor:pointer}
+.btn{width:100%;border:0;border-radius:10px;background:#1769aa;color:#fff;padding:12px;font-size:15px;font-weight:700;margin-top:12px;cursor:pointer}
+.btn-sub{width:100%;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#334155;padding:10px;font-size:13px;font-weight:700;margin-top:8px;cursor:pointer}
+.mbtn{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.15);color:#fff;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer}
+.tcard{border-bottom:1px solid #e5e7eb;padding:14px;display:flex;justify-content:space-between;align-items:center;background:#fff;cursor:pointer}
+.badge{color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px}
+.s{background:#0f766e}.i{background:#15803d}.m{background:#be185d}
+.time{font-size:21px;font-weight:800}
+.stbox{border:1px solid #60a5fa;color:#1d4ed8;border-radius:4px;padding:0 5px;font-size:12px;font-weight:700}
+.dur{display:inline-block;margin-top:6px;background:#e5e7eb;color:#374151;font-size:11px;padding:2px 6px;border-radius:4px}
+.route-note{margin-top:5px;font-size:11px;color:#475569;font-weight:600}
+.sec-h{font-size:15px;font-weight:800;margin:16px 14px 8px;color:#102b50}
+.st-strip{display:flex;align-items:center;justify-content:space-between;background:#eef5fb;border-radius:12px;padding:12px 14px;margin:0 14px 12px;font-weight:800;color:#102b50}
+.st-dot{background:#1769aa;color:#fff;padding:4px 10px;border-radius:20px;font-size:13px}
+.sch-row{border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;margin:0 14px 8px;background:#fff;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.sch-sub{font-size:12px;color:#64748b;margin-top:3px}
+.tk-card{border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 4px 14px rgba(16,43,80,.08)}
+.tk-top{background:#0b66c3;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+.tk-body{padding:16px 14px}
+.tk-route{display:flex;justify-content:space-between;align-items:center;text-align:center}
+.tk-st{font-size:26px;font-weight:800;color:#111827}
+.tk-tm{font-size:19px;color:#374151;margin-top:4px}
+.tk-circle{width:34px;height:28px;border-radius:14px;border:1.5px solid #9ca3af;display:flex;align-items:center;justify-content:center;color:#4b5563;font-size:12px;font-weight:700}
+.tk-train-bar{margin-top:14px;padding:10px 12px;background:#f8fafc;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700}
+.tk-cols-head{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;font-size:12px;color:#6b7280;font-weight:700;padding:10px 0;border-bottom:1px solid #e5e7eb}
+.tk-cols-val{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;text-align:center;padding:12px 0;border-bottom:1px solid #e5e7eb}
+.tk-car{font-size:20px;font-weight:800;color:#111827}
+.tk-seat{font-size:21px;font-weight:800;color:#111827}
+.tk-meta{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;padding:10px 0;border-bottom:1px solid #e5e7eb;font-size:13px;color:#374151;font-weight:600}
+.tk-no{padding:11px 4px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#6b7280}
+.tk-no b{color:#374151;font-size:13px}
+.tk-refund{width:100%;border:1.5px solid #0b66c3;border-radius:8px;background:#fff;color:#0b66c3;padding:11px;font-size:15px;font-weight:800;cursor:pointer;margin-top:6px}
+.nav{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:430px;margin:0 auto;height:56px;background:#fff;border-top:1px solid #cbd5e1;display:flex;justify-content:space-around;align-items:center;z-index:9999}
+.nav button{flex:1;height:100%;border:0;background:none;font-size:12px;color:#64748b;font-weight:700;cursor:pointer}
+.nav button.on{color:#1769aa;background:#eff6ff}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="homeHead" class="hh">
+    <div class="hh-top">
+      <div><div style="font-size:22px;font-weight:800">RAIL LINK</div><div style="font-size:12px;opacity:.8">YOUR JOURNEY, CONNECTED</div></div>
+      <button type="button" class="mbtn" id="openAdm">운영자</button>
+    </div>
+    <div style="font-size:19px;font-weight:800;margin-top:20px">열차 여행을 시작해 볼까요?</div>
+  </div>
+
+  <div id="resHead" class="rh">
+    <div><span id="backRes" style="cursor:pointer;margin-right:8px">뒤로</span><span id="routeLbl">인호 -&gt; 철개</span></div>
+    <div><button type="button" class="mbtn" id="editBtn">수정</button> <button type="button" class="mbtn" id="refBtn">조회</button></div>
+  </div>
+
+  <div id="vHome" class="box">
+    <div class="row">
+      <div><label>출발역</label><select id="from"><option>인호</option><option>인서</option><option>철개</option></select></div>
+      <div><label>도착역</label><select id="to"><option selected>철개</option><option>인서</option><option>인호</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>출발 날짜</label><input id="date" type="date" value="2026-12-12"></div>
+      <div><label>인원</label><select id="ppl"><option>어른 1명</option><option>어른 2명</option></select></div>
+    </div>
+    <div style="margin-top:8px"><label>로블록스 UserId</label><input id="uid" value="4315459196"></div>
+    <button type="button" class="btn" id="searchBtn">열차 조회하기</button>
+  </div>
+
+  <div id="vRes" style="display:none"></div>
+  <div id="vSeat" style="display:none" class="box">
+    <div id="seatInfo" style="font-weight:700"></div>
+    <div id="seatList" style="margin:10px 0"></div>
+    <button type="button" class="btn" id="bookBtn">예매하기</button>
+  </div>
+  <div id="vTkt" style="display:none" class="box">승차권이 없습니다.</div>
+
+  <div id="vInfo" style="display:none">
+    <div class="sec-h">운행 노선</div>
+    <div class="st-strip"><span class="st-dot">인호</span><span>&lt;-&gt;</span><span class="st-dot">인서</span><span>&lt;-&gt;</span><span class="st-dot">철개</span></div>
+    <div class="sec-h">등록된 열차 편성표</div>
+    <div id="infoScheduleList"></div>
+  </div>
+
+  <div id="vMy" style="display:none" class="box">예매 내역이 없습니다.</div>
+
+  <div id="vAuth" style="display:none" class="box">
+    <b>운영자 인증</b>
+    <div style="margin-top:8px"><label>인증 키</label><input id="keyIn" type="password" placeholder="인증 키 입력"></div>
+    <button type="button" class="btn" id="authBtn">확인</button>
+    <div id="errTxt" style="color:#dc2626;font-size:12px;margin-top:6px"></div>
+  </div>
+
+  <div id="vAdm" style="display:none" class="box">
+    <b>열차 편성 추가</b>
+    <div class="row">
+      <div><label>열차</label><select id="aType"><option>새마을호</option><option>ITX-새마을</option><option>무궁화호</option></select></div>
+      <div><label>번호</label><input id="aNo" value="1207"></div>
+    </div>
+    <div class="row">
+      <div><label>출발</label><select id="aFrom"><option>인호</option><option>인서</option><option>철개</option></select></div>
+      <div><label>도착</label><select id="aTo"><option selected>철개</option><option>인서</option><option>인호</option></select></div>
+    </div>
+    <div class="stop-box">
+      <label style="margin-bottom:2px">정차하는 역 선택</label>
+      <div class="stop-row">
+        <label class="chk-lbl"><input type="checkbox" id="stInho" checked> 인호</label>
+        <label class="chk-lbl"><input type="checkbox" id="stInseo" checked> 인서</label>
+        <label class="chk-lbl"><input type="checkbox" id="stCheolgae" checked> 철개</label>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>출발시각</label><input id="aDep" value="15:28"></div>
+      <div><label>도착시각</label><input id="aArr" value="16:03"></div>
+    </div>
+    <div class="row">
+      <div><label>일반실</label><input id="aNorm" value="4,800원"></div>
+      <div><label>특실</label><input id="aSpec" value="객실 없음"></div>
+    </div>
+    <button type="button" class="btn" id="addBtn">등록</button>
+    <button type="button" class="btn-sub" id="resetDefaultBtn">기본 편성으로 초기화</button>
+    <div id="admList" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<div class="nav">
+  <button type="button" class="on" id="nHome">홈</button>
+  <button type="button" id="nTkt">승차권</button>
+  <button type="button" id="nInfo">열차정보</button>
+  <button type="button" id="nMy">MY</button>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var KEY = "4315459196";
+  var TRAINS_KEY = "raillink_trains_persist_v1";
+  var TICKET_KEY = "raillink_ticket_persist_v1";
+
+  var initialTrains = [
+    { id: 1, type: "새마을호", no: "1207", stops: ["인호", "인서", "철개"], from: "인호", to: "철개", dep: "15:28", arr: "16:03", dur: "35분 소요", norm: "4,800원", spec: "객실 없음" },
+    { id: 2, type: "ITX-새마을", no: "1019", stops: ["인호", "철개"], from: "인호", to: "철개", dep: "15:39", arr: "16:10", dur: "31분 소요", norm: "4,800원", spec: "객실 없음" },
+    { id: 3, type: "무궁화호", no: "1281", stops: ["인서", "철개"], from: "인서", to: "철개", dep: "14:25", arr: "14:59", dur: "34분 소요", norm: "입석", spec: "객실 없음" },
+    { id: 4, type: "무궁화호", no: "1463", stops: ["철개", "인서", "인호"], from: "철개", to: "인호", dep: "14:56", arr: "15:29", dur: "33분 소요", norm: "입석", spec: "객실 없음" }
+  ];
+
+  function cloneInitialTrains() {
+    var list = [];
+    for (var i = 0; i < initialTrains.length; i++) {
+      var item = initialTrains[i];
+      list.push({
+        id: item.id,
+        type: item.type,
+        no: item.no,
+        stops: item.stops.slice(0),
+        from: item.from,
+        to: item.to,
+        dep: item.dep,
+        arr: item.arr,
+        dur: item.dur,
+        norm: item.norm,
+        spec: item.spec
+      });
+    }
+    return list;
+  }
+
+  var trains = cloneInitialTrains();
+  var myTkt = null;
+  var selTrain = null;
+  var selFrom = null;
+  var selTo = null;
+  var selSeat = null;
+
+  function hasVal(arr, val) {
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i] === val) return true;
+    }
+    return false;
+  }
+
+  function posVal(arr, val) {
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i] === val) return i;
+    }
+    return -1;
+  }
+
+  function saveData() {
+    try {
+      window.localStorage.setItem(TRAINS_KEY, JSON.stringify(trains));
+      if (myTkt) window.localStorage.setItem(TICKET_KEY, JSON.stringify(myTkt));
+      else window.localStorage.removeItem(TICKET_KEY);
+      return true;
+    } catch (e) {
+      alert("브라우저 저장소(localStorage)에 저장할 수 없습니다. 시크릿 모드나 저장소 차단 설정을 확인해 주세요.");
+      return false;
+    }
+  }
+
+  function loadData() {
+    try {
+      var rawT = window.localStorage.getItem(TRAINS_KEY);
+      if (rawT !== null) {
+        var parsedT = JSON.parse(rawT);
+        if (Array.isArray(parsedT)) {
+          trains = parsedT;
+        }
+      } else {
+        window.localStorage.setItem(TRAINS_KEY, JSON.stringify(trains));
+      }
+      var rawK = window.localStorage.getItem(TICKET_KEY);
+      if (rawK !== null) {
+        myTkt = JSON.parse(rawK);
+      }
+    } catch (e) {}
+  }
+
+  function getOrderedStops(tr) {
+    var list = [];
+    if (tr && tr.stops && tr.stops.length > 0) {
+      for (var i = 0; i < tr.stops.length; i++) {
+        if (tr.stops[i] && !hasVal(list, tr.stops[i])) list.push(tr.stops[i]);
+      }
+    }
+    if (tr && tr.from && !hasVal(list, tr.from)) list.unshift(tr.from);
+    if (tr && tr.to && !hasVal(list, tr.to)) list.push(tr.to);
+
+    var dir = (tr && (tr.from === "철개" || tr.to === "인호"))
+      ? ["철개", "인서", "인호"]
+      : ["인호", "인서", "철개"];
+
+    list.sort(function(a, b) {
+      return posVal(dir, a) - posVal(dir, b);
+    });
+    return list;
+  }
+
+  function canBookSegment(tr, f, t) {
+    var stops = getOrderedStops(tr);
+    var iFrom = posVal(stops, f);
+    var iTo = posVal(stops, t);
+    return iFrom !== -1 && iTo !== -1 && iFrom < iTo;
+  }
+
+  function calcDur(dep, arr) {
+    var dParts = String(dep || "15:28").split(":");
+    var aParts = String(arr || "16:03").split(":");
+    var dh = parseInt(dParts[0], 10);
+    var dm = parseInt(dParts[1], 10);
+    var ah = parseInt(aParts[0], 10);
+    var am = parseInt(aParts[1], 10);
+    if (isNaN(dh) || isNaN(dm) || isNaN(ah) || isNaN(am)) return "35분 소요";
+    var diff = (ah * 60 + am) - (dh * 60 + dm);
+    if (diff < 0) diff += 1440;
+    if (diff >= 60) {
+      var h = Math.floor(diff / 60);
+      var m = diff % 60;
+      return m > 0 ? (h + "시간 " + m + "분 소요") : (h + "시간 소요");
+    }
+    return diff + "분 소요";
+  }
+
+  function badgeClass(type) {
+    if (type === "새마을호") return "s";
+    if (type === "ITX-새마을") return "i";
+    return "m";
+  }
+
+  function formatKrDate(iso) {
+    if (!iso) return "2026년12월12일(토)";
+    var p = String(iso).split("-");
+    if (p.length !== 3) return iso;
+    var y = parseInt(p[0], 10);
+    var m = parseInt(p[1], 10);
+    var d = parseInt(p[2], 10);
+    if (isNaN(y) || isNaN(m) || isNaN(d)) return iso;
+    var dt = new Date(y, m - 1, d);
+    var days = ["일", "월", "화", "수", "목", "금", "토"];
+    return y + "년" + m + "월" + d + "일(" + days[dt.getDay()] + ")";
+  }
+
+  function padZeros(num, len) {
+    var s = String(num);
+    while (s.length < len) s = "0" + s;
+    return s;
+  }
+
+  function makeTicketNo() {
+    var a = padZeros(Math.floor(Math.random() * 100000), 5);
+    var b = padZeros(Math.floor(Math.random() * 10000), 4);
+    var c = padZeros(Math.floor(Math.random() * 100000), 5);
+    var d = padZeros(Math.floor(Math.random() * 100), 2);
+    return a + "-" + b + "-" + c + "-" + d;
+  }
+
+  function renderSchedules() {
+    var infoEl = document.getElementById("infoScheduleList");
+    var html = "";
+    for (var i = 0; i < trains.length; i++) {
+      var t = trains[i];
+      html += "<div class='sch-row'><div><div><span class='badge " + badgeClass(t.type) + "'>" + t.type + "</span> <b>" + t.no + "</b> / 정차역: " + getOrderedStops(t).join(" -> ") + "</div><div class='sch-sub'>" + t.dep + " 출발 ~ " + t.arr + " 도착 (" + t.dur + ")</div></div><b>" + t.norm + "</b></div>";
+    }
+    infoEl.innerHTML = html || "<div class='box'>등록된 열차가 없습니다.</div>";
+
+    var admEl = document.getElementById("admList");
+    admEl.innerHTML = "";
+    for (var j = 0; j < trains.length; j++) {
+      (function(tr) {
+        var row = document.createElement("div");
+        row.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin:6px 0;font-size:12px";
+
+        var label = document.createElement("span");
+        label.textContent = tr.type + " " + tr.no + " (정차역: " + getOrderedStops(tr).join(" -> ") + " · " + tr.dep + "~" + tr.arr + ")";
+
+        var del = document.createElement("button");
+        del.type = "button";
+        del.textContent = "삭제";
+        del.addEventListener("click", function() {
+          var next = [];
+          for (var k = 0; k < trains.length; k++) {
+            if (trains[k].id !== tr.id) next.push(trains[k]);
+          }
+          trains = next;
+          saveData();
+          renderSchedules();
+        });
+
+        row.appendChild(label);
+        row.appendChild(del);
+        admEl.appendChild(row);
+      })(trains[j]);
+    }
+  }
+
+  function renderTickets() {
+    if (!myTkt) {
+      document.getElementById("vTkt").innerHTML = "<div class='box'>승차권이 없습니다.</div>";
+      document.getElementById("vMy").innerHTML = "<div class='box'>예매 내역이 없습니다.</div>";
+      return;
+    }
+
+    var seatParts = String(myTkt.seat || "1-A").split("-");
+    var carNo = seatParts[0] || "1";
+    var seatNo = seatParts[1] || myTkt.seat;
+
+    var cardHtml = "<div class='tk-card'><div class='tk-top'><span>" + myTkt.dateKr + "</span><span>스마트티켓 1매</span></div><div class='tk-body'><div class='tk-route'><div><div class='tk-st'>" + myTkt.from + "</div><div class='tk-tm'>" + myTkt.dep + "</div></div><div class='tk-circle'>-&gt;</div><div><div class='tk-st'>" + myTkt.to + "</div><div class='tk-tm'>" + myTkt.arr + "</div></div></div><div class='tk-train-bar'><span>" + myTkt.tr + "</span><span>" + myTkt.dur + "</span></div><div class='tk-cols-head'><div>호차번호</div><div>좌석번호</div><div>인원</div></div><div class='tk-cols-val'><div class='tk-car'>" + carNo + "호차</div><div class='tk-seat'>" + seatNo + "</div><div>" + myTkt.ppl + "</div></div><div class='tk-no'><span>승차권 번호 (ID: " + myTkt.uid + ")</span><b>" + myTkt.tno + "</b></div><button type='button' class='tk-refund' data-action='refund'>환불하기</button></div></div>";
+
+    document.getElementById("vTkt").innerHTML = cardHtml;
+    document.getElementById("vMy").innerHTML = cardHtml;
+
+    var btns = document.querySelectorAll('[data-action="refund"]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function() {
+        if (confirm("승차권을 환불하시겠습니까?")) {
+          myTkt = null;
+          saveData();
+          renderTickets();
+        }
+      });
+    }
+  }
+
+  function showView(viewId) {
+    var views = ["vHome", "vRes", "vSeat", "vTkt", "vInfo", "vMy", "vAuth", "vAdm"];
+    for (var i = 0; i < views.length; i++) {
+      document.getElementById(views[i]).style.display = (views[i] === viewId) ? "block" : "none";
+    }
+
+    document.getElementById("homeHead").style.display = (viewId === "vRes") ? "none" : "block";
+    document.getElementById("resHead").style.display = (viewId === "vRes") ? "flex" : "none";
+    if (viewId === "vRes") {
+      document.getElementById("routeLbl").textContent = document.getElementById("from").value + " -> " + document.getElementById("to").value;
+    }
+
+    var navIds = ["nHome", "nTkt", "nInfo", "nMy"];
+    var targetNav = (viewId === "vHome") ? "nHome"
+      : (viewId === "vTkt") ? "nTkt"
+      : (viewId === "vInfo") ? "nInfo"
+      : (viewId === "vMy") ? "nMy" : "";
+
+    for (var j = 0; j < navIds.length; j++) {
+      document.getElementById(navIds[j]).className = (navIds[j] === targetNav) ? "on" : "";
+    }
+
+    if (viewId === "vInfo" || viewId === "vAdm") renderSchedules();
+    window.scrollTo(0, 0);
+  }
+
+  function openSeatSelect(tr, f, t) {
+    selTrain = tr;
+    selFrom = f;
+    selTo = t;
+    selSeat = null;
+
+    document.getElementById("seatInfo").textContent = tr.type + " " + tr.no + " (" + f + " -> " + t + " / 정차역: " + getOrderedStops(tr).join(" -> ") + ")";
+    var listEl = document.getElementById("seatList");
+    listEl.innerHTML = "";
+
+    var seats = ["1-A", "1-B", "1-C", "1-D", "2-A", "2-B", "2-C", "2-D"];
+    for (var i = 0; i < seats.length; i++) {
+      (function(code) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = code;
+        b.style.cssText = "margin:4px;padding:8px 12px";
+        b.addEventListener("click", function() {
+          selSeat = code;
+          var all = listEl.getElementsByTagName("button");
+          for (var k = 0; k < all.length; k++) {
+            all[k].style.background = "";
+          }
+          b.style.background = "#93c5fd";
+        });
+        listEl.appendChild(b);
+      })(seats[i]);
+    }
+
+    showView("vSeat");
+  }
+
+  function runSearch() {
+    var f = document.getElementById("from").value;
+    var t = document.getElementById("to").value;
+    if (f === t) {
+      alert("출발역과 도착역을 다르게 선택하세요.");
+      return;
+    }
+
+    var matched = [];
+    for (var i = 0; i < trains.length; i++) {
+      if (canBookSegment(trains[i], f, t)) matched.push(trains[i]);
+    }
+
+    var resEl = document.getElementById("vRes");
+    resEl.innerHTML = "";
+
+    if (matched.length === 0) {
+      resEl.innerHTML = "<div class='box'>" + f + " -&gt; " + t + " 구간에 정차하는 열차가 없습니다.</div>";
+      showView("vRes");
+      return;
+    }
+
+    for (var j = 0; j < matched.length; j++) {
+      (function(tr) {
+        var card = document.createElement("div");
+        card.className = "tcard";
+        card.innerHTML = "<div><span class='badge " + badgeClass(tr.type) + "'>" + tr.type + "</span> <b>" + tr.no + "</b> / 정차역: " + getOrderedStops(tr).join(" -&gt; ") + "<div style='margin-top:6px'><span class='time'>" + tr.dep + "</span> -&gt; <span class='time'>" + tr.arr + "</span></div><div style='margin-top:4px'><span class='stbox'>" + f + "</span> <span style='margin-left:18px'>" + t + "</span></div><div class='dur'>" + tr.dur + "</div><div class='route-note'>" + f + " -&gt; " + t + " 구간 예매 가능</div></div><div style='text-align:right;font-size:13px'><div>일반실 <b>" + tr.norm + "</b></div><div style='color:#6b7280;margin-top:6px'>특실 " + tr.spec + "</div></div>";
+        card.addEventListener("click", function() {
+          openSeatSelect(tr, f, t);
+        });
+        resEl.appendChild(card);
+      })(matched[j]);
+    }
+
+    showView("vRes");
+  }
+
+  function ensureEndpointChecked() {
+    var f = document.getElementById("aFrom").value;
+    var t = document.getElementById("aTo").value;
+    if (f === "인호" || t === "인호") document.getElementById("stInho").checked = true;
+    if (f === "인서" || t === "인서") document.getElementById("stInseo").checked = true;
+    if (f === "철개" || t === "철개") document.getElementById("stCheolgae").checked = true;
+  }
+
+  document.getElementById("aFrom").addEventListener("change", ensureEndpointChecked);
+  document.getElementById("aTo").addEventListener("change", ensureEndpointChecked);
+
+  document.getElementById("searchBtn").addEventListener("click", runSearch);
+  document.getElementById("refBtn").addEventListener("click", runSearch);
+  document.getElementById("backRes").addEventListener("click", function() { showView("vHome"); });
+  document.getElementById("editBtn").addEventListener("click", function() { showView("vHome"); });
+
+  document.getElementById("nHome").addEventListener("click", function() { showView("vHome"); });
+  document.getElementById("nTkt").addEventListener("click", function() { showView("vTkt"); });
+  document.getElementById("nInfo").addEventListener("click", function() { showView("vInfo"); });
+  document.getElementById("nMy").addEventListener("click", function() { showView("vMy"); });
+
+  document.getElementById("openAdm").addEventListener("click", function() {
+    document.getElementById("keyIn").value = "";
+    document.getElementById("errTxt").textContent = "";
+    showView("vAuth");
+  });
+
+  document.getElementById("authBtn").addEventListener("click", function() {
+    var val = String(document.getElementById("keyIn").value || "").replace(/^\s+|\s+$/g, "");
+    if (val === KEY) {
+      ensureEndpointChecked();
+      showView("vAdm");
+    } else {
+      document.getElementById("errTxt").textContent = "인증 키가 다릅니다.";
+    }
+  });
+
+  document.getElementById("addBtn").addEventListener("click", function() {
+    var af = document.getElementById("aFrom").value;
+    var at = document.getElementById("aTo").value;
+    if (af === at) {
+      alert("출발역과 도착역이 같습니다.");
+      return;
+    }
+
+    var stops = [];
+    if (document.getElementById("stInho").checked) stops.push("인호");
+    if (document.getElementById("stInseo").checked) stops.push("인서");
+    if (document.getElementById("stCheolgae").checked) stops.push("철개");
+    if (!hasVal(stops, af)) stops.push(af);
+    if (!hasVal(stops, at)) stops.push(at);
+
+    var dep = document.getElementById("aDep").value;
+    var arr = document.getElementById("aArr").value;
+
+    trains.push({
+      id: new Date().getTime(),
+      type: document.getElementById("aType").value,
+      no: document.getElementById("aNo").value || "1207",
+      stops: stops,
+      from: af,
+      to: at,
+      dep: dep,
+      arr: arr,
+      dur: calcDur(dep, arr),
+      norm: document.getElementById("aNorm").value,
+      spec: document.getElementById("aSpec").value
+    });
+
+    saveData();
+    renderSchedules();
+    alert("추가됨");
+  });
+
+  document.getElementById("resetDefaultBtn").addEventListener("click", function() {
+    if (confirm("기본 열차 편성표로 되돌릴까요?")) {
+      trains = cloneInitialTrains();
+      saveData();
+      renderSchedules();
+      alert("기본 편성으로 초기화됨");
+    }
+  });
+
+  document.getElementById("bookBtn").addEventListener("click", function() {
+    if (!selSeat || !selTrain) {
+      alert("좌석을 고르세요.");
+      return;
+    }
+    myTkt = {
+      uid: document.getElementById("uid").value || "미입력",
+      from: selFrom || document.getElementById("from").value,
+      to: selTo || document.getElementById("to").value,
+      tr: selTrain.type + " " + selTrain.no,
+      seat: selSeat,
+      dep: selTrain.dep,
+      arr: selTrain.arr,
+      dur: selTrain.dur,
+      ppl: document.getElementById("ppl").value || "어른 1명",
+      dateKr: formatKrDate(document.getElementById("date").value),
+      tno: makeTicketNo()
+    };
+    saveData();
+    renderTickets();
+    showView("vTkt");
+  });
+
+  loadData();
+  renderTickets();
+  showView("vHome");
+});
+</script>
+</body>
+</html>
