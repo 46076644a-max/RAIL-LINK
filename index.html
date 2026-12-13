@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAIL LINK</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:#17283c;font-family:sans-serif;padding-bottom:64px}
+.app{max-width:430px;margin:0 auto;background:#fff;min-height:100vh}
+.hh{background:#102b50;color:#fff;padding:18px}
+.hh-top{display:flex;justify-content:space-between;align-items:center}
+.rh{background:#0b66c3;color:#fff;padding:12px 14px;display:none;justify-content:space-between;align-items:center;font-weight:700}
+.box{border:1px solid #dce5ee;border-radius:12px;padding:14px;margin:12px;background:#fff}
+.row{display:flex;gap:8px;margin-top:8px}.row>div{flex:1}
+label{display:block;font-size:12px;color:#64748b;font-weight:700;margin-bottom:4px}
+select,input{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px}
+input[type=checkbox]{width:auto;margin-right:4px}
+.btn{width:100%;border:0;border-radius:8px;background:#1769aa;color:#fff;padding:11px;font-size:14px;font-weight:700;margin-top:10px;cursor:pointer}
+.mbtn{border:1px solid #fff;background:#1769aa;color:#fff;border-radius:6px;padding:5px 9px;font-size:12px;cursor:pointer}
+.tcard{border-bottom:1px solid #e5e7eb;padding:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;cursor:pointer}
+.badge{color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;display:inline-block}
+.b-ktxe{background:#1d6fd8}
+.b-itxc{background:#0f9d76}
+.b-itxs{background:#15803d}
+.b-saem{background:#0f766e}
+.b-mugu{background:#be185d}
+.stop-cnt{font-size:12px;color:#475569;font-weight:600;margin-left:4px}
+.tag-run{background:#dcfce7;color:#166534;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:4px}
+.tag-end{background:#fee2e2;color:#991b1b;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:4px}
+.loc-txt{font-size:11px;color:#1d4ed8;font-weight:700;margin-top:5px}
+.tm-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.time{font-size:20px;font-weight:800;color:#111827}
+.arr-line{color:#64748b;font-size:12px;font-weight:700}
+.st-row{display:flex;align-items:center;gap:18px;margin-top:3px;font-size:12px;color:#475569;font-weight:600}
+.st-from-box{border:1px solid #60a5fa;color:#1d4ed8;border-radius:4px;padding:0 5px;font-weight:700}
+.dur{display:inline-block;margin-top:7px;background:#e5e7eb;color:#374151;font-size:11px;font-weight:700;padding:3px 7px;border-radius:3px}
+.fare-col{text-align:right;font-size:12px;min-width:98px}
+.fare-line{display:flex;justify-content:flex-end;gap:10px;margin-top:2px}
+.fare-lbl{color:#64748b}
+.fare-val{font-weight:800;color:#111827}
+.fare-sub{color:#64748b;font-weight:600}
+.adm-row{border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-top:8px;font-size:12px;background:#f8fafc}
+.adm-act{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.sbtn{border:0;border-radius:6px;padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer;background:#1769aa;color:#fff}
+.sbtn.gray{background:#e2e8f0;color:#1e293b}
+.tk{border:1px solid #cbd5e1;border-radius:10px;padding:14px;background:#fff}
+.nav{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;height:52px;background:#fff;border-top:1px solid #cbd5e1;display:flex}
+.nav button{flex:1;border:0;background:#fff;font-size:12px;font-weight:700;color:#64748b;cursor:pointer}
+.nav button.on{color:#1769aa;background:#eff6ff}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="homeHead" class="hh">
+    <div class="hh-top">
+      <div><div style="font-size:20px;font-weight:800">RAIL LINK</div><div style="font-size:11px;opacity:.8">인호 - 인서 - 철개</div></div>
+      <button type="button" class="mbtn" id="openAdm">운영자</button>
+    </div>
+    <div style="font-size:16px;font-weight:700;margin-top:12px">열차 조회 및 예매</div>
+  </div>
+
+  <div id="resHead" class="rh">
+    <div><span id="backRes" style="cursor:pointer;margin-right:8px">&lt; 뒤로</span><span id="routeLbl"></span></div>
+    <button type="button" class="mbtn" id="refBtn">새로고침</button>
+  </div>
+
+  <div id="vHome" class="box">
+    <div class="row">
+      <div><label>출발역</label><select id="from"><option>인호</option><option>인서</option><option>철개</option></select></div>
+      <div><label>도착역</label><select id="to"><option selected>철개</option><option>인서</option><option>인호</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>날짜</label><input id="date" type="date" value="2026-12-13"></div>
+      <div><label>인원</label><select id="ppl"><option>어른 1명</option><option>어른 2명</option></select></div>
+    </div>
+    <div style="margin-top:8px"><label>UserId</label><input id="uid" value="4315459196"></div>
+    <button type="button" class="btn" id="searchBtn">열차 조회하기</button>
+  </div>
+
+  <div id="vRes" style="display:none"></div>
+
+  <div id="vSeat" style="display:none" class="box">
+    <div id="seatInfo" style="font-weight:700"></div>
+    <div id="seatList" style="margin:10px 0"></div>
+    <button type="button" class="btn" id="bookBtn">예매하기</button>
+  </div>
+
+  <div id="vTkt" style="display:none" class="box"></div>
+
+  <div id="vInfo" style="display:none" class="box">
+    <b>실시간 열차 정보</b>
+    <div id="infoList" style="margin-top:8px"></div>
+  </div>
+
+  <div id="vMy" style="display:none" class="box"></div>
+
+  <div id="vAuth" style="display:none" class="box">
+    <b>운영자 인증</b>
+    <div style="margin-top:8px"><label>인증 키</label><input id="keyIn" type="password"></div>
+    <button type="button" class="btn" id="authBtn">확인</button>
+    <div id="errTxt" style="color:#dc2626;font-size:12px;margin-top:6px"></div>
+  </div>
+
+  <div id="vAdm" style="display:none" class="box">
+    <b>열차 편성 추가</b>
+    <div class="row">
+      <div>
+        <label>열차</label>
+        <select id="aType">
+          <option>ITX-새마을</option>
+          <option>무궁화호</option>
+          <option>ITX-청춘</option>
+          <option>KTX-이음</option>
+          <option>새마을호</option>
+        </select>
+      </div>
+      <div><label>번호</label><input id="aNo" value="1121"></div>
+    </div>
+    <div class="row">
+      <div><label>출발</label><select id="aFrom"><option>인호</option><option>인서</option><option>철개</option></select></div>
+      <div><label>도착</label><select id="aTo"><option selected>철개</option><option>인서</option><option>인호</option></select></div>
+    </div>
+    <div style="margin-top:8px">
+      <label>정차역</label>
+      <label><input type="checkbox" id="stInho" checked>인호</label>
+      <label style="margin-left:10px"><input type="checkbox" id="stInseo" checked>인서</label>
+      <label style="margin-left:10px"><input type="checkbox" id="stCheolgae" checked>철개</label>
+    </div>
+    <div class="row">
+      <div><label>출발시각</label><input id="aDep" value="19:31"></div>
+      <div><label>도착시각</label><input id="aArr" value="20:32"></div>
+    </div>
+    <div class="row">
+      <div><label>일반실</label><input id="aNorm" value="입석"></div>
+      <div><label>특실</label><input id="aSpec" value="객실 없음"></div>
+    </div>
+    <div class="row">
+      <div><label>운행 상태</label><select id="aStatus"><option value="운행중">운행중</option><option value="운행종료">운행종료</option></select></div>
+      <div><label>현재 위치</label><input id="aLoc" value="인호역 출발"></div>
+    </div>
+    <button type="button" class="btn" id="addBtn">등록</button>
+    <div style="margin-top:14px"><b>열차 운행 및 위치 제어</b></div>
+    <div id="admList"></div>
+  </div>
+</div>
+
+<div class="nav">
+  <button type="button" class="on" id="nHome">홈</button>
+  <button type="button" id="nTkt">승차권</button>
+  <button type="button" id="nInfo">열차정보</button>
+  <button type="button" id="nMy">MY</button>
+</div>
+
+<script>
+(function(){
+  var KEY = "4315459196";
+  var STORE_T = "raillink_t_kind_v1";
+  var STORE_K = "raillink_k_kind_v1";
+
+  var trains = [
+    {id:1, type:"ITX-새마을", no:"1121", stops:["인호","인서","철개"], from:"인호", to:"철개", dep:"19:31", arr:"20:32", norm:"입석", spec:"객실 없음", status:"운행중", loc:"인호~인서 구간 주행 중"},
+    {id:2, type:"ITX-청춘", no:"2093", stops:["인호","철개"], from:"인호", to:"철개", dep:"20:03", arr:"20:52", norm:"입석", spec:"객실 없음", status:"운행중", loc:"인서역 정차"},
+    {id:3, type:"무궁화호", no:"1175", stops:["인호","철개"], from:"인호", to:"철개", dep:"20:18", arr:"21:12", norm:"입석", spec:"객실 없음", status:"운행중", loc:"인호역 출발 대기"},
+    {id:4, type:"KTX-이음", no:"811", stops:["인호","인서","철개"], from:"인호", to:"철개", dep:"12:11", arr:"14:14", norm:"27,600원", spec:"매진", status:"운행종료", loc:"철개역 도착"}
+  ];
+  var tkt = null, curTr = null, curF = null, curT = null, curSeat = null;
+
+  function g(id){ return document.getElementById(id); }
+  function has(a,v){ for(var i=0;i<a.length;i++) if(a[i]===v) return true; return false; }
+  function idx(a,v){ for(var i=0;i<a.length;i++) if(a[i]===v) return i; return -1; }
+
+  function dur(dep, arr){
+    var d = String(dep||"19:31").split(":"), a = String(arr||"20:32").split(":");
+    var dm = parseInt(d[0],10)*60 + parseInt(d[1],10);
+    var am = parseInt(a[0],10)*60 + parseInt(a[1],10);
+    if(isNaN(dm)||isNaN(am)) return "1시간 1분 소요";
+    var diff = am - dm;
+    if(diff < 0) diff += 1440;
+    if(diff >= 60) return Math.floor(diff/60)+"시간 "+(diff%60)+"분 소요";
+    return diff+"분 소요";
+  }
+
+  function save(){
+    try{
+      localStorage.setItem(STORE_T, JSON.stringify(trains));
+      if(tkt) localStorage.setItem(STORE_K, JSON.stringify(tkt));
+      else localStorage.removeItem(STORE_K);
+    }catch(e){}
+  }
+
+  function load(){
+    try{
+      var rt = localStorage.getItem(STORE_T);
+      if(rt){ var pt = JSON.parse(rt); if(pt && pt.length !== undefined) trains = pt; }
+      else save();
+      var rk = localStorage.getItem(STORE_K);
+      if(rk) tkt = JSON.parse(rk);
+    }catch(e){}
+  }
+
+  function stopsOf(tr){
+    var s = [], i;
+    if(tr.stops) for(i=0;i<tr.stops.length;i++) if(tr.stops[i] && !has(s, tr.stops[i])) s.push(tr.stops[i]);
+    if(!has(s, tr.from)) s.unshift(tr.from);
+    if(!has(s, tr.to)) s.push(tr.to);
+    var dir = (tr.from==="철개" || tr.to==="인호") ? ["철개","인서","인호"] : ["인호","인서","철개"];
+    s.sort(function(a,b){ return idx(dir,a) - idx(dir,b); });
+    return s;
+  }
+
+  function badgeCls(t){
+    if(t==="KTX-이음") return "b-ktxe";
+    if(t==="ITX-청춘") return "b-itxc";
+    if(t==="ITX-새마을") return "b-itxs";
+    if(t==="새마을호") return "b-saem";
+    return "b-mugu";
+  }
+
+  function stBadge(st){
+    return st==="운행종료" ? "<span class='tag-end'>운행종료</span>" : "<span class='tag-run'>운행중</span>";
+  }
+
+  function go(view){
+    var list = ["vHome","vRes","vSeat","vTkt","vInfo","vMy","vAuth","vAdm"], i;
+    for(i=0;i<list.length;i++) g(list[i]).style.display = (list[i]===view) ? "block" : "none";
+    g("homeHead").style.display = (view==="vRes") ? "none" : "block";
+    g("resHead").style.display = (view==="vRes") ? "flex" : "none";
+    if(view==="vRes") g("routeLbl").textContent = g("from").value + " -> " + g("to").value;
+    var tabs = ["nHome","nTkt","nInfo","nMy"];
+    var act = (view==="vHome")?"nHome":(view==="vTkt")?"nTkt":(view==="vInfo")?"nInfo":(view==="vMy")?"nMy":"";
+    for(i=0;i<tabs.length;i++) g(tabs[i]).className = (tabs[i]===act) ? "on" : "";
+    if(view==="vInfo" || view==="vAdm") renderAdmAndInfo();
+    if(view==="vTkt" || view==="vMy") renderTkt();
+  }
+
+  function renderAdmAndInfo(){
+    var h = "", i, t, st;
+    for(i=0;i<trains.length;i++){
+      t = trains[i]; st = stopsOf(t);
+      h += "<div class='adm-row'><span class='badge "+badgeCls(t.type)+"'>"+t.type+"</span> <b>"+t.no+"</b> · "+st.length+"개역 정차"+stBadge(t.status)+"<br>"+
+           t.dep+" ~ "+t.arr+" ("+dur(t.dep,t.arr)+") · 일반실 "+t.norm+"<div class='loc-txt'>현재 위치: "+(t.loc||"미입력")+"</div></div>";
+    }
+    g("infoList").innerHTML = h || "등록된 열차가 없습니다.";
+
+    var box = g("admList");
+    box.innerHTML = "";
+    for(i=0;i<trains.length;i++){
+      (function(tr){
+        var d = document.createElement("div");
+        d.className = "adm-row";
+        d.innerHTML = "<span class='badge "+badgeCls(tr.type)+"'>"+tr.type+"</span> <b>"+tr.no+"</b> · "+stopsOf(tr).length+"개역 정차"+stBadge(tr.status)+"<div class='loc-txt'>현재 위치: "+(tr.loc||"미입력")+"</div>";
+
+        var inp = document.createElement("input");
+        inp.value = tr.loc || "";
+        inp.placeholder = "실시간 위치 입력";
+        inp.style.marginTop = "6px";
+
+        var act = document.createElement("div");
+        act.className = "adm-act";
+
+        var bLoc = document.createElement("button");
+        bLoc.type = "button"; bLoc.className = "sbtn"; bLoc.textContent = "위치 반영";
+        bLoc.onclick = function(){ tr.loc = inp.value; save(); renderAdmAndInfo(); };
+
+        var bRun = document.createElement("button");
+        bRun.type = "button"; bRun.className = "sbtn";
+        bRun.textContent = tr.status==="운행중" ? "운행 종료" : "운행 시작";
+        bRun.onclick = function(){ tr.status = (tr.status==="운행중") ? "운행종료" : "운행중"; save(); renderAdmAndInfo(); };
+
+        var bDel = document.createElement("button");
+        bDel.type = "button"; bDel.className = "sbtn gray"; bDel.textContent = "삭제";
+        bDel.onclick = function(){
+          var next = [], k;
+          for(k=0;k<trains.length;k++) if(trains[k].id!==tr.id) next.push(trains[k]);
+          trains = next; save(); renderAdmAndInfo();
+        };
+
+        act.appendChild(bLoc); act.appendChild(bRun); act.appendChild(bDel);
+        d.appendChild(inp); d.appendChild(act);
+        box.appendChild(d);
+      })(trains[i]);
+    }
+  }
+
+  function renderTkt(){
+    if(!tkt){
+      g("vTkt").innerHTML = "승차권이 없습니다.";
+      g("vMy").innerHTML = "예매 내역이 없습니다.";
+      return;
+    }
+    var loc = tkt.loc || "", st = tkt.status || "운행중", i;
+    for(i=0;i<trains.length;i++) if(trains[i].id===tkt.trainId){ loc = trains[i].loc; st = trains[i].status; break; }
+    var html = "<div class='tk'><span class='badge "+badgeCls(tkt.type||"")+"'>"+(tkt.type||"열차")+"</span> <b>"+tkt.tr+"</b>"+stBadge(st)+"<br>"+tkt.from+" -> "+tkt.to+" ("+tkt.dep+"~"+tkt.arr+" · "+tkt.dur+")<br>"+
+               "좌석 "+tkt.seat+" · "+tkt.ppl+" · "+tkt.dateKr+"<div class='loc-txt'>현재 위치: "+(loc||"미입력")+"</div>"+
+               "<button type='button' class='btn' id='rfBtn'>환불하기</button></div>";
+    g("vTkt").innerHTML = html;
+    g("vMy").innerHTML = html;
+    var rbs = document.querySelectorAll("#rfBtn");
+    for(i=0;i<rbs.length;i++) rbs[i].onclick = function(){ tkt = null; save(); renderTkt(); };
+  }
+
+  function search(){
+    var f = g("from").value, t = g("to").value;
+    if(f===t){ alert("출발역과 도착역을 다르게 선택하세요."); return; }
+    var list = [], i;
+    for(i=0;i<trains.length;i++){
+      var s = stopsOf(trains[i]);
+      if(idx(s,f)!==-1 && idx(s,t)!==-1 && idx(s,f)<idx(s,t)) list.push(trains[i]);
+    }
+    var res = g("vRes");
+    res.innerHTML = "";
+    if(!list.length){
+      res.innerHTML = "<div class='box'>"+f+" -&gt; "+t+" 구간 열차가 없습니다.</div>";
+      go("vRes"); return;
+    }
+    for(i=0;i<list.length;i++){
+      (function(tr){
+        var st = stopsOf(tr);
+        var specVal = tr.spec || "객실 없음";
+        var specCls = (specVal === "객실 없음") ? "fare-sub" : "fare-val";
+        var c = document.createElement("div");
+        c.className = "tcard";
+        c.innerHTML =
+          "<div>" +
+            "<span class='badge "+badgeCls(tr.type)+"'>"+tr.type+"</span>" +
+            "<b style='margin-left:5px'>"+tr.no+"</b>" +
+            "<span class='stop-cnt'>· "+st.length+"개역 정차</span>" +
+            stBadge(tr.status) +
+            "<div class='tm-row'><span class='time'>"+tr.dep+"</span><span class='arr-line'>-&gt;</span><span class='time'>"+tr.arr+"</span></div>" +
+            "<div class='st-row'><span class='st-from-box'>"+f+"</span><span>"+t+"</span></div>" +
+            "<div class='dur'>"+dur(tr.dep,tr.arr)+"</div>" +
+            "<div class='loc-txt'>현재 위치: "+(tr.loc||"미입력")+"</div>" +
+          "</div>" +
+          "<div class='fare-col'>" +
+            "<div class='fare-line'><span class='fare-lbl'>일반실</span><span class='fare-val'>"+tr.norm+"</span></div>" +
+            "<div class='fare-line'><span class='fare-lbl'>특실</span><span class='"+specCls+"'>"+specVal+"</span></div>" +
+          "</div>";
+        c.onclick = function(){
+          if(tr.status==="운행종료"){ alert("운행종료된 열차입니다. ("+(tr.loc||"도착")+")"); return; }
+          curTr = tr; curF = f; curT = t; curSeat = null;
+          g("seatInfo").textContent = tr.type+" "+tr.no+" ("+f+" -> "+t+" · "+dur(tr.dep,tr.arr)+")";
+          var sb = g("seatList"); sb.innerHTML = "";
+          var seats = ["1-A","1-B","1-C","1-D","2-A","2-B"];
+          for(var k=0;k<seats.length;k++){
+            (function(s){
+              var b = document.createElement("button");
+              b.type = "button"; b.textContent = s; b.style.margin = "3px";
+              b.onclick = function(){
+                curSeat = s;
+                var all = sb.getElementsByTagName("button"), m;
+                for(m=0;m<all.length;m++) all[m].style.background = "";
+                b.style.background = "#93c5fd";
+              };
+              sb.appendChild(b);
+            })(seats[k]);
+          }
+          go("vSeat");
+        };
+        res.appendChild(c);
+      })(list[i]);
+    }
+    go("vRes");
+  }
+
+  g("searchBtn").onclick = search;
+  g("refBtn").onclick = search;
+  g("backRes").onclick = function(){ go("vHome"); };
+  g("nHome").onclick = function(){ go("vHome"); };
+  g("nTkt").onclick = function(){ go("vTkt"); };
+  g("nInfo").onclick = function(){ go("vInfo"); };
+  g("nMy").onclick = function(){ go("vMy"); };
+  g("openAdm").onclick = function(){ g("keyIn").value = ""; g("errTxt").textContent = ""; go("vAuth"); };
+  g("authBtn").onclick = function(){
+    if(g("keyIn").value.replace(/^\s+|\s+$/g,"") === KEY) go("vAdm");
+    else g("errTxt").textContent = "인증 키가 다릅니다.";
+  };
+  g("addBtn").onclick = function(){
+    var af = g("aFrom").value, at = g("aTo").value;
+    if(af===at){ alert("출발역과 도착역이 같습니다."); return; }
+    var st = [];
+    if(g("stInho").checked) st.push("인호");
+    if(g("stInseo").checked) st.push("인서");
+    if(g("stCheolgae").checked) st.push("철개");
+    if(!has(st,af)) st.push(af);
+    if(!has(st,at)) st.push(at);
+    trains.push({
+      id: new Date().getTime(), type: g("aType").value, no: g("aNo").value || "1121",
+      stops: st, from: af, to: at, dep: g("aDep").value, arr: g("aArr").value,
+      norm: g("aNorm").value, spec: g("aSpec").value,
+      status: g("aStatus").value, loc: g("aLoc").value
+    });
+    save(); renderAdmAndInfo(); alert("추가됨");
+  };
+  g("bookBtn").onclick = function(){
+    if(!curSeat || !curTr){ alert("좌석을 고르세요."); return; }
+    tkt = {
+      trainId: curTr.id, type: curTr.type, tr: curTr.type+" "+curTr.no, from: curF, to: curT,
+      dep: curTr.dep, arr: curTr.arr, dur: dur(curTr.dep, curTr.arr),
+      seat: curSeat, ppl: g("ppl").value, dateKr: g("date").value,
+      status: curTr.status, loc: curTr.loc
+    };
+    save(); renderTkt(); go("vTkt");
+  };
+
+  load();
+  go("vHome");
+})();
+</script>
+</body>
+</html>
